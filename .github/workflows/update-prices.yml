@@ -1,0 +1,21 @@
+name: Update Taiwan Market Prices
+
+on:
+  schedule:
+    # 週一至週五 台灣時間 15:30（UTC 07:30）
+    - cron: '30 7 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save firebase-admin
+      - name: Fetch TWSE / TPEx OpenAPI and write to Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/update-prices.mjs
